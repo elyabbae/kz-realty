@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Недвижимость Казахстана</title>
+<meta name="claude:search" content="Аналитический сайт о рынке жилья Казахстана: цены за квадратный метр в двадцати городах, первичный и вторичный рынок, районы Алматы и Астаны, классы новостроек, калькулятор ипотеки, сравнение двух городов и помощник с ответами на частые вопросы. Шесть страниц, три языка (русский, казахский, английский), светлая и тёмная темы, у каждого города свой цвет на графиках. Учебный проект.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: sticky top bar with nav, one content column (max 1100px), cards with colored bars; each city keeps one color everywhere; floating assistant bottom-right. */
+:root{--bg:#F2F6F9;--sf:#FFFFFF;--ink:#14232E;--mu:#566B7A;--ln:#D5DFE6;--ac:#1F6FA8;--on:#FFFFFF;--go:#9A6E0F;--pos:#1B7F4F;--neg:#C0392B;--trk:#E4ECF1;--fh:Onest,"Segoe UI",Roboto,Arial,sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0F1A22;--sf:#162631;--ink:#E6EEF3;--mu:#8FA4B2;--ln:#28404F;--ac:#4DA3DB;--on:#08141C;--go:#E0B04A;--pos:#4CC48A;--neg:#F0776B;--trk:#223645;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0F1A22;--sf:#162631;--ink:#E6EEF3;--mu:#8FA4B2;--ln:#28404F;--ac:#4DA3DB;--on:#08141C;--go:#E0B04A;--pos:#4CC48A;--neg:#F0776B;--trk:#223645;color-scheme:dark}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--fh)}
+[hidden]{display:none!important}
+a{color:var(--ac)}
+h1{font-size:clamp(28px,5.5vw,48px);line-height:1.12;margin:0 0 14px;font-weight:800;letter-spacing:-.02em;text-wrap:balance}
+h2{font-size:clamp(22px,3.6vw,30px);line-height:1.2;margin:0 0 8px;font-weight:800;text-wrap:balance}
+h3{font-size:18px;margin:0 0 6px;font-weight:700;text-wrap:balance}
+p{margin:0 0 12px;max-width:70ch}
+.mu{color:var(--mu)}
+.sm{font-size:14px}
+.top{position:sticky;top:0;z-index:50;background:var(--sf);border-bottom:1px solid var(--ln)}
+.top-in{max-width:1100px;margin:0 auto;padding:10px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
+.brand{font-weight:800;font-size:18px;color:var(--ink);text-decoration:none;margin-right:auto}
+.brand span{color:var(--go)}
+.ctl{display:flex;gap:8px;align-items:center}
+.seg{display:inline-flex;border:1px solid var(--ln);border-radius:10px;overflow:hidden}
+.seg button{font:inherit;font-size:14px;font-weight:700;padding:6px 10px;border:0;background:none;color:var(--mu);cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--ac);color:var(--on)}
+.ib{border:1px solid var(--ln);background:none;color:var(--ink);border-radius:10px;width:38px;height:34px;font-size:17px;cursor:pointer}
+nav{width:100%;display:flex;gap:4px;overflow-x:auto;padding-bottom:2px;scrollbar-width:thin}
+nav a{flex:none;padding:6px 12px;border-radius:8px;color:var(--mu);text-decoration:none;font-weight:500;white-space:nowrap}
+nav a[aria-current="page"]{background:var(--ac);color:var(--on)}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+main{max-width:1100px;margin:0 auto;padding:28px 16px 80px}
+.card{background:var(--sf);border:1px solid var(--ln);border-radius:14px;padding:18px;margin:0 0 18px}
+.hero{display:grid;grid-template-columns:1.1fr 1fr;gap:28px;align-items:center;margin-bottom:22px}
+.btn{display:inline-block;background:var(--ac);color:var(--on);border:0;border-radius:10px;padding:10px 18px;font:inherit;font-weight:700;text-decoration:none;cursor:pointer}
+.btn.alt{background:none;color:var(--ac);border:1px solid var(--ac)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:18px}
+.stats .card{margin:0}
+.stats b{display:block;font-size:24px;line-height:1.25;font-weight:800}
+.row{display:grid;grid-template-columns:minmax(92px,160px) 1fr auto;gap:10px;align-items:center;margin:8px 0;font-size:14px}
+.row .v{font-weight:700;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.trk{position:relative;height:14px;background:var(--trk);border-radius:7px}
+.fill{position:absolute;top:0;bottom:0;border-radius:7px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.16)}
+.zero{position:absolute;top:-3px;bottom:-3px;width:1px;background:var(--mu)}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:7px;vertical-align:-1px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.16)}
+.tools{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--sf);border:1px solid var(--ln);border-radius:10px;padding:9px 12px;width:100%}
+.tools select{width:auto;flex:1 1 200px}
+.wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:680px}
+th,td{text-align:left;padding:8px 12px;border-bottom:1px solid var(--ln);white-space:nowrap;font-variant-numeric:tabular-nums}
+th{color:var(--mu);font-weight:500;font-size:14px}
+td.num{text-align:right}th.num{text-align:right}
+.mini{display:grid;grid-template-columns:54px 110px;gap:8px;align-items:center;justify-content:end}
+.up{color:var(--pos);font-weight:700}
+.dn{color:var(--neg);font-weight:700}
+.chip{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:99px;border:1px solid currentColor;margin-left:6px;vertical-align:1px}
+.chip.hi{color:var(--go)}
+.chip.lo{color:var(--pos)}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0 0}
+.badge{border:1px solid var(--ln);border-radius:10px;padding:6px 12px;font-size:14px;background:var(--bg)}
+.badge b{font-weight:700}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.grid2 .card{margin:0}
+label{display:block;margin:12px 0 4px;font-weight:500;font-size:14px}
+.res div.l{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--ln)}
+.res .big{font-size:30px;font-weight:800;color:var(--ac);display:block;margin-bottom:6px}
+.err{color:var(--neg)}
+.win{background:color-mix(in srgb,var(--pos) 16%,transparent);font-weight:700}
+.cmp th:first-child,.cmp td:first-child{white-space:normal}
+.legend{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:13px;color:var(--ink);margin:6px 0 10px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{display:inline-block;width:22px;height:10px;border-radius:5px;vertical-align:0}
+.lv{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--mu);margin-left:8px;white-space:nowrap}
+.lv i{display:inline-block;width:10px;height:10px;border-radius:50%}
+.row.dr{grid-template-columns:minmax(150px,230px) 1fr auto}
+.src li{margin:0 0 8px}
+ul{padding-left:20px;margin:0 0 12px}
+footer{border-top:1px solid var(--ln);padding:18px 16px 80px;text-align:center;color:var(--mu);font-size:14px}
+.bot-btn{position:fixed;right:16px;bottom:16px;z-index:60;background:var(--ac);color:var(--on);border:0;border-radius:99px;padding:11px 18px;font:inherit;font-weight:700;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.25)}
+.bot{position:fixed;right:16px;bottom:70px;z-index:61;width:min(390px,calc(100vw - 32px));max-height:min(580px,calc(100vh - 90px));display:flex;flex-direction:column;background:var(--sf);border:1px solid var(--ln);border-radius:14px;box-shadow:0 10px 34px rgba(0,0,0,.28);padding:12px}
+.bot-h{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px}
+.bot-log{overflow-y:auto;flex:1 1 auto;min-height:140px;display:flex;flex-direction:column;gap:8px;padding:6px 0}
+.m{max-width:92%;padding:8px 12px;border-radius:12px;font-size:14px;line-height:1.5}
+.mb{background:var(--bg);border:1px solid var(--ln);align-self:flex-start}
+.mm{background:var(--ac);color:var(--on);align-self:flex-end}
+.bl{display:inline-block;margin:6px 10px 0 0;font-size:13px;font-weight:700}
+.bot-q{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.bot-q button{font:inherit;font-size:12.5px;border:1px solid var(--ln);background:var(--bg);color:var(--ink);border-radius:99px;padding:4px 10px;cursor:pointer}
+.bot-f{display:flex;gap:8px;margin-top:4px}
+.bot-f input{flex:1}
+@media (max-width:760px){.hero,.grid2{grid-template-columns:1fr}.stats{grid-template-columns:1fr}.row{grid-template-columns:96px 1fr auto}.row.dr{grid-template-columns:132px 1fr auto}main{padding-top:20px}}
+@media (max-width:480px){.brand{font-size:15px}.top-in{gap:6px 10px;padding:8px 16px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="#home" id="brand"></a>
+    <div class="ctl">
+      <div class="seg" id="langs" role="group" aria-label="Language">
+        <button type="button" data-lang="ru" aria-pressed="true">RU</button>
+        <button type="button" data-lang="kk" aria-pressed="false">KZ</button>
+        <button type="button" data-lang="en" aria-pressed="false">EN</button>
+      </div>
+      <button type="button" class="ib" id="theme" aria-label="Theme">◐</button>
+    </div>
+    <nav id="nav" aria-label="Menu"></nav>
+  </div>
+</header>
+<main id="app"></main>
+<footer id="foot"></footer>
+
+<button type="button" class="bot-btn" id="bot-btn"></button>
+<section class="bot" id="bot" hidden aria-labelledby="bot-t">
+  <div class="bot-h"><b id="bot-t"></b><button type="button" class="ib" id="bot-x">×</button></div>
+  <p id="bot-sub" class="mu sm" style="margin:0 0 6px"></p>
+  <div class="bot-log" id="bot-log" role="log" aria-live="polite"></div>
+  <div class="bot-q" id="bot-q"></div>
+  <form class="bot-f" id="bot-f" autocomplete="off">
+    <input id="bot-in" type="text" maxlength="200">
+    <button class="btn" type="submit" id="bot-s"></button>
+  </form>
+</section>
+
+<script>
+(function(){
+"use strict";
+var LANGS=["ru","kk","en"],LOC={ru:"ru-RU",kk:"ru-RU",en:"en-US"},IDX={ru:0,kk:1,en:2};
+var PAGES=["home","market","analytics","compare","calc","about"];
+/* Чтобы подключить настоящий ИИ-агент (например Botpress), вставьте сюда адреса скриптов из раздела Webchat → Embed.
+   Пока список пуст, работает встроенный помощник на правилах. */
+var BOT_SCRIPTS=[];
+var S={lang:"ru",theme:"",page:"home",reg:"",sort:"p",dcity:"almaty",c1:"almaty",c2:"astana",
+  calc:{city:"almaty",mk:"sec",area:45,dp:20,rate:16,yrs:15},bot:{open:false,msgs:[]}};
+
+/* ---------- Данные: Бюро национальной статистики РК, ноябрь 2026 ---------- */
+/* sec/neu: тенге за м² (вторичное/новое жильё); rent: аренда, тенге за м² в месяц; g: рост цен предложения за год, %, krisha.kz (null: нет данных) */
+var CITIES=[
+ {id:"almaty",n:["Алматы","Алматы","Almaty"],r:"se",sec:753134,neu:747967,g:1.0,rent:6226,col:"#4E79A7"},
+ {id:"astana",n:["Астана","Астана","Astana"],r:"c",sec:735658,neu:744511,g:8.0,rent:6281,col:"#F28E2B"},
+ {id:"shymkent",n:["Шымкент","Шымкент","Shymkent"],r:"s",sec:475803,neu:544641,g:0.2,rent:4532,col:"#59A14F"},
+ {id:"atyrau",n:["Атырау","Атырау","Atyrau"],r:"w",sec:524404,neu:553392,g:-2.0,rent:4624,col:"#B07AA1"},
+ {id:"aktau",n:["Актау","Ақтау","Aktau"],r:"sw",sec:355395,neu:479994,g:3.0,rent:3968,col:"#E15759"},
+ {id:"aktobe",n:["Актобе","Ақтөбе","Aktobe"],r:"nw",sec:374815,neu:372750,g:-0.6,rent:3461,col:"#B6992D"},
+ {id:"karaganda",n:["Караганда","Қарағанды","Karaganda"],r:"c",sec:409139,neu:401945,g:9.7,rent:5110,col:"#9D7660"},
+ {id:"ustk",n:["Усть-Каменогорск","Өскемен","Ust-Kamenogorsk"],r:"e",sec:420679,neu:526138,g:6.6,rent:4087,col:"#499894"},
+ {id:"pavlodar",n:["Павлодар","Павлодар","Pavlodar"],r:"ne",sec:468532,neu:509261,g:9.9,rent:4005,col:"#D37295"},
+ {id:"kostanay",n:["Костанай","Қостанай","Kostanay"],r:"n",sec:445116,neu:451351,g:7.2,rent:3551,col:"#79706E"},
+ {id:"konaev",n:["Конаев","Қонаев","Konaev"],r:"se",sec:452251,neu:474766,g:null,rent:4165,col:"#A0CBE8"},
+ {id:"taldykorgan",n:["Талдыкорган","Талдықорған","Taldykorgan"],r:"se",sec:432353,neu:484558,g:6.2,rent:3669,col:"#FFBE7D"},
+ {id:"taraz",n:["Тараз","Тараз","Taraz"],r:"s",sec:345657,neu:422537,g:3.8,rent:2617,col:"#8CD17D"},
+ {id:"turkistan",n:["Туркестан","Түркістан","Turkistan"],r:"s",sec:382044,neu:421478,g:0.6,rent:2914,col:"#D4A6C8"},
+ {id:"kyzylorda",n:["Кызылорда","Қызылорда","Kyzylorda"],r:"s",sec:348753,neu:413009,g:0.3,rent:3475,col:"#D7B5A6"},
+ {id:"oral",n:["Уральск","Орал","Oral"],r:"nw",sec:398152,neu:349668,g:0.4,rent:3499,col:"#86BCB6"},
+ {id:"petropavlovsk",n:["Петропавловск","Петропавл","Petropavlovsk"],r:"n",sec:427885,neu:419921,g:3.2,rent:4878,col:"#FF9D9A"},
+ {id:"semey",n:["Семей","Семей","Semey"],r:"e",sec:468919,neu:475795,g:8.7,rent:4117,col:"#F1CE63"},
+ {id:"kokshetau",n:["Кокшетау","Көкшетау","Kokshetau"],r:"n",sec:400745,neu:376843,g:15.3,rent:3871,col:"#BAB0AC"},
+ {id:"zhezkazgan",n:["Жезказган","Жезқазған","Zhezkazgan"],r:"c",sec:382874,neu:473151,g:null,rent:4353,col:"#FABFD2"}
+];
+var ALIAS={shymkent:["чимкент"],aktobe:["актюбин"],oral:["уралск","уральск"],ustk:["каменог","оскемен","өскемен"],petropavlovsk:["петропавл"],semey:["семипалат"],kokshetau:["кокчетав"],konaev:["капчагай","қапшағай"],almaty:["алма-ат"]};
+var REG={se:["Юго-восток","Оңтүстік-шығыс","South-East"],s:["Юг","Оңтүстік","South"],sw:["Юго-запад","Оңтүстік-батыс","South-West"],w:["Запад","Батыс","West"],nw:["Северо-запад","Солтүстік-батыс","North-West"],n:["Север","Солтүстік","North"],ne:["Северо-восток","Солтүстік-шығыс","North-East"],e:["Восток","Шығыс","East"],c:["Центр","Орталық","Center"]};
+var LVL={elite:["Элитные","Элиталық","Elite"],center:["Центр","Орталық","Central"],mid:["Средний уровень","Орта деңгей","Mid-range"],eco:["Эконом","Эконом","Economy"],biz:["Бизнес","Бизнес","Business"]};
+var LVC={elite:"#8E5BD0",biz:"#3B7DD8",center:"#E0A526",mid:"#17A2B8",eco:"#3E9B5A"};
+/* Алматы: тыс. ₸ за м², диапазон (Forbes Kazakhstan, сентябрь 2026, объявления) */
+var DALM=[
+ {n:["Медеуский","Медеу","Medeu"],lo:950,hi:1100,l:"elite"},
+ {n:["Бостандыкский","Бостандық","Bostandyk"],lo:920,hi:1050,l:"elite"},
+ {n:["Алмалинский","Алмалы","Almaly"],lo:830,hi:900,l:"center"},
+ {n:["Ауэзовский","Әуезов","Auezov"],lo:680,hi:740,l:"mid"},
+ {n:["Наурызбайский","Наурызбай","Nauryzbai"],lo:620,hi:690,l:"mid"},
+ {n:["Жетысуский","Жетісу","Zhetysu"],lo:600,hi:660,l:"eco"},
+ {n:["Алатауский","Алатау","Alatau"],lo:580,hi:640,l:"eco"},
+ {n:["Турксибский","Түрксіб","Turksib"],lo:550,hi:620,l:"eco"}
+];
+/* Астана: медианная цена однокомнатной, млн ₸ (krisha.kz, 4 ноября 2026) */
+var DAST=[
+ {n:["Есиль","Есіл","Yesil"],v:28.0,l:"elite"},
+ {n:["Нура","Нұра","Nura"],v:25.0,l:"biz"},
+ {n:["Сарайшык","Сарайшық","Saraishyk"],v:23.4,l:"eco"},
+ {n:["Алматинский","Алматы ауданы","Almaty district"],v:22.0,l:"eco"},
+ {n:["Байконур","Байқоңыр","Baikonur"],v:20.6,l:"eco"},
+ {n:["Сарыарка","Сарыарқа","Saryarka"],v:19.5,l:"eco"}
+];
+/* Классы новостроек Алматы, тыс. ₸ за м² (Homsters.kz, сентябрь 2026) */
+var CLS=[
+ {n:["Эконом","Эконом","Economy"],v:526,l:"eco"},
+ {n:["Комфорт","Комфорт","Comfort"],v:582,l:"mid"},
+ {n:["Бизнес","Бизнес","Business"],v:1020,l:"biz"},
+ {n:["Элит","Элит","Elite"],v:1610,l:"elite"}
+];
+var SOURCES=[
+ {u:"https://www.nur.kz/nurfin/economy/2466458-kak-izmenilis-ceny-na-zhile-v-2026-godu/",t:["Бюро национальной статистики РК по публикации NUR.KZ: средние цены за м² нового и вторичного жилья и аренда по 20 городам, ноябрь 2026","ҚР Ұлттық статистика бюросы, NUR.KZ жарияланымы бойынша: 20 қаладағы жаңа және қайталама тұрғын үйдің 1 м² орташа бағасы мен жалдау, 2026 жылғы қараша","Bureau of National Statistics of Kazakhstan, via NUR.KZ: average price per m² of new and resale housing and rent in 20 cities, November 2026"]},
+ {u:"https://www.nur.kz/nurfin/economy/2463430-gde-vtorichnoe-zhile-podorozhalo-silnee-v-kazahstane/",t:["Крыша (krisha.kz) по публикации NUR.KZ: рост цен предложения за год по 18 городам, ноябрь 2026 (для Конаева и Жезказгана данных нет)","Крыша (krisha.kz), NUR.KZ жарияланымы бойынша: 18 қала бойынша бір жылдағы баға өсімі, 2026 жылғы қараша (Қонаев пен Жезқазған бойынша дерек жоқ)","Krisha.kz, via NUR.KZ: annual growth of listing prices in 18 cities, November 2026 (no data for Konaev and Zhezkazgan)"]},
+ {u:"https://stat.gov.kz",t:["Бюро национальной статистики РК (stat.gov.kz): первоисточник официальной статистики цен на жильё","ҚР Ұлттық статистика бюросы (stat.gov.kz): тұрғын үй бағалары бойынша ресми статистиканың бастапқы көзі","Bureau of National Statistics of Kazakhstan (stat.gov.kz): primary source of official housing price statistics"]},
+ {u:"https://airpress.kz/economics/ceny-na-kvartiry-v-almaty/",t:["Forbes Kazakhstan (по обзору AirPress): цены по районам Алматы, сентябрь 2026; Homsters.kz: классы новостроек Алматы, сентябрь 2026","Forbes Kazakhstan (AirPress шолуы бойынша): Алматы аудандары бойынша баға, 2026 жылғы қыркүйек; Homsters.kz: Алматыдағы жаңа құрылыс сыныптары, 2026 жылғы қыркүйек","Forbes Kazakhstan (via AirPress): Almaty prices by district, September 2026; Homsters.kz: Almaty new-build classes, September 2026"]},
+ {u:"https://capital-realty.kz/blog/luchshie-rayony-astany-2026-obzor-ceny.html",t:["Capital Realty по данным krisha.kz: медианные цены однокомнатных квартир по районам Астаны, 4 ноября 2026","Capital Realty, krisha.kz деректері бойынша: Астана аудандарындағы бір бөлмелі пәтерлердің медианалық бағасы, 2026 жылғы 4 қараша","Capital Realty, based on krisha.kz: median one-room prices by district of Astana, 4 November 2026"]}
+];
+
+/* ---------- Переводы ---------- */
+var T={
+ brand:["Недвижимость <span>Казахстана</span>","Қазақстан <span>жылжымайтын мүлкі</span>","Kazakhstan <span>Real Estate</span>"],
+ title:["Недвижимость Казахстана","Қазақстан жылжымайтын мүлкі","Kazakhstan Real Estate"],
+ nHome:["Главная","Басты бет","Home"],
+ nMarket:["Рынок по городам","Қалалар бойынша нарық","Market by city"],
+ nAnalytics:["Аналитика","Талдау","Analytics"],
+ nCompare:["Сравнение городов","Қалаларды салыстыру","City comparison"],
+ nCalc:["Калькулятор ипотеки","Ипотека калькуляторы","Mortgage calculator"],
+ nAbout:["О проекте","Жоба туралы","About"],
+ themeL:["Сменить тему","Тақырыпты ауыстыру","Switch theme"],
+ menuL:["Меню","Мәзір","Menu"],
+ city:["Город","Қала","City"],region:["Регион","Аймақ","Region"],
+ pSec:["Цена за м², тыс. ₸","1 м² бағасы, мың ₸","Price per m², thous. ₸"],
+ pNew:["Новостройки, тыс. ₸ за м²","Жаңа құрылыс, мың ₸ / м²","New builds, thous. ₸ per m²"],
+ growth:["Рост за год","Жылдық өсім","Annual growth"],
+ rent45:["Аренда 45 м², тыс. ₸/мес","Жалдау 45 м², мың ₸/ай","Rent 45 m², thous. ₸/mo"],
+ payback:["Окупаемость, лет","Өтелу мерзімі, жыл","Payback, years"],
+ kt:["тыс. ₸","мың ₸","thous. ₸"],
+ yrs:["г.","жыл","yrs"],
+ mln:["млн ₸","млн ₸","m ₸"],
+ noData:["нет данных","дерек жоқ","no data"],
+ h1:["Сколько стоит квадратный метр в Казахстане","Қазақстанда шаршы метр қанша тұрады","How much a square metre costs in Kazakhstan"],
+ lead:["Сравните цены на жильё и аренду в двадцати городах, найдите, где быстрее окупается покупка, и посчитайте свою ипотеку.","Жиырма қаладағы тұрғын үй мен жалдау бағаларын салыстырыңыз, сатып алу қай жерде тезірек өтелетінін табыңыз және ипотекаңызды есептеңіз.","Compare housing and rent prices in twenty cities, see where a purchase pays back fastest and calculate your mortgage."],
+ openCmp:["Открыть сравнение","Салыстыруды ашу","Open comparison"],
+ topCities:["Самые дорогие города","Ең қымбат қалалар","Most expensive cities"],
+ topUnit:["тыс. ₸ за м², вторичное жильё","мың ₸ / м², қайталама тұрғын үй","thous. ₸ per m², resale housing"],
+ stAvg:["средняя цена за м² по двадцати городам","жиырма қала бойынша 1 м² орташа бағасы","average price per m² across the twenty cities"],
+ stGrow:["быстрее всех растут цены, {0} за год","баға ең жылдам өсуде, жылына {0}","prices rise fastest, {0} a year"],
+ stPay:["самая короткая окупаемость, {0} года","ең қысқа өтелу мерзімі, {0} жыл","shortest payback, {0} years"],
+ concl:["Выводы","Қорытындылар","Key findings"],
+ c1:["Самый дорогой город: {0}, {1} тыс. ₸ за м².","Ең қымбат қала: {0}, {1} мың ₸ / м².","Most expensive city: {0}, {1} thous. ₸ per m²."],
+ c2:["Самый доступный город: {0}, {1} тыс. ₸ за м².","Ең арзан қала: {0}, {1} мың ₸ / м².","Most affordable city: {0}, {1} thous. ₸ per m²."],
+ c3:["Разница между самым дорогим и самым доступным городом: в {0} раза.","Ең қымбат және ең арзан қала бағасының айырмашылығы: {0} есе.","Gap between the most expensive and the most affordable city: {0} times."],
+ c4:["Быстрее всего растут цены: {0}, {1} за год.","Баға ең жылдам өсетін қала: {0}, жылына {1}.","Fastest price growth: {0}, {1} a year."],
+ c5:["Самая короткая окупаемость: {0}, {1} года.","Ең қысқа өтелу мерзімі: {0}, {1} жыл.","Shortest payback: {0}, {1} years."],
+ c6:["Цены снижаются: {0}.","Баға төмендеп жатқан қалалар: {0}.","Prices are falling in: {0}."],
+ dataNote:["Данные: Бюро национальной статистики РК, ноябрь 2026; рост за год по объявлениям krisha.kz. Подробности на странице «О проекте».","Деректер: ҚР Ұлттық статистика бюросы, 2026 жылғы қараша; жылдық өсім krisha.kz хабарландырулары бойынша. Толығырақ «Жоба туралы» бетінде.","Data: Bureau of National Statistics of Kazakhstan, November 2026; annual growth from krisha.kz listings. Details on the “About” page."],
+ mH:["Рынок по городам","Қалалар бойынша нарық","Market by city"],
+ mLead:["Все 20 городов республиканского значения и областных центров. Отфильтруйте по региону и отсортируйте по цене, росту или окупаемости.","Республикалық маңызы бар қалалар мен облыс орталықтарының барлығы, 20 қала. Аймақ бойынша сүзіңіз және баға, өсім немесе өтелу мерзімі бойынша сұрыптаңыз.","All 20 cities of republican significance and regional centres. Filter by region and sort by price, growth or payback."],
+ mAllReg:["Все регионы","Барлық аймақтар","All regions"],
+ sP:["Сначала дорогие","Алдымен қымбаттары","Most expensive first"],
+ sG:["Быстрее рост цен","Баға өсімі жылдамырақ","Fastest growth first"],
+ sY:["Быстрее окупаемость","Өтелуі жылдамырақ","Fastest payback first"],
+ sN:["По алфавиту","Әліпби бойынша","Alphabetical"],
+ mNote:["Окупаемость: цена вторичной квартиры делится на годовую аренду. Налоги и простои не учитываются. Прочерк в столбце роста: по городу нет данных.","Өтелу мерзімі: қайталама пәтер бағасы жылдық жалдау ақысына бөлінеді. Салықтар мен бос тұру уақыты ескерілмейді. Өсім бағанындағы сызықша: қала бойынша дерек жоқ.","Payback: the price of a resale flat divided by annual rent. Taxes and vacancy are not included. A dash in the growth column means no data for that city."],
+ csvDl:["Скачать таблицу (CSV)","Кестені жүктеу (CSV)","Download table (CSV)"],
+ csvCp:["Копировать CSV","CSV көшіру","Copy CSV"],
+ copied:["Скопировано","Көшірілді","Copied"],
+ copyFail:["Не удалось скопировать","Көшіру мүмкін болмады","Could not copy"],
+ aH:["Аналитика","Талдау","Analytics"],
+ aLead:["Где дороже, где быстрее растут цены и где быстрее окупается жильё. У каждого города свой цвет на всех графиках.","Қайда қымбат, қайда баға жылдамырақ өседі және тұрғын үй қайда тезірек өтеледі. Барлық графикте әр қаланың өз түсі бар.","Where prices are highest, where they grow fastest and where housing pays back soonest. Each city keeps its own colour on every chart."],
+ aHeat:["Тепловая карта показателей","Көрсеткіштердің жылу картасы","Heat map of indicators"],
+ aHeatD:["Чем насыщеннее цвет ячейки, тем выше значение в этом столбце.","Ұяшықтың түсі қаншалықты қою болса, бағанадағы мән соншалықты жоғары.","The deeper the cell colour, the higher the value in that column."],
+ hi:["Дорого","Қымбат","Expensive"],lo:["Доступно","Қолжетімді","Affordable"],
+ bExp:["Самый дорогой","Ең қымбат","Most expensive"],
+ bCheap:["Самый доступный","Ең арзан","Most affordable"],
+ bGrow:["Лидер роста","Өсім көшбасшысы","Growth leader"],
+ bPay:["Быстрая окупаемость","Жылдам өтелім","Fast payback"],
+ aBar:["Цены по городам","Қалалар бойынша бағалар","Prices by city"],
+ aBarD:["Вторичное жильё, тыс. ₸ за м². От дорогих к доступным.","Қайталама тұрғын үй, мың ₸ / м². Қымбаттан арзанға қарай.","Resale housing, thous. ₸ per m². From most to least expensive."],
+ aPN:["Первичный и вторичный рынок","Бастапқы және қайталама нарық","New builds and resale market"],
+ aPND:["Тёмная полоса: вторичное жильё, светлая: новостройки (тыс. ₸ за м²). Справа видно, где новостройки дороже.","Қою жолақ: қайталама тұрғын үй, ашық жолақ: жаңа құрылыс (мың ₸ / м²). Оң жақта жаңа құрылыс қайда қымбат екені көрінеді.","Dark bar: resale, light bar: new builds (thous. ₸ per m²). The right-hand figure shows where new builds cost more."],
+ lgSec:["Вторичное жильё","Қайталама тұрғын үй","Resale"],lgNew:["Новостройки","Жаңа құрылыс","New builds"],
+ aMore:["новостройки дороже на {0}","жаңа құрылыс {0} қымбат","new builds {0} higher"],
+ aLess:["новостройки дешевле на {0}","жаңа құрылыс {0} арзан","new builds {0} lower"],
+ aGr:["Рост цен за год","Жылдық баға өсімі","Annual price growth"],
+ aGrD:["Изменение цены предложения за год, %. Слева от нуля цены снижаются.","Бір жылдағы ұсыныс бағасының өзгерісі, %. Нөлден солға қарай баға төмендейді.","Change in listing prices over a year, %. Left of zero, prices are falling."],
+ aGrN:["Нет данных о росте цен: {0}.","Баға өсімі бойынша дерек жоқ: {0}.","No price growth data: {0}."],
+ aPy:["Окупаемость покупки","Сатып алудың өтелуі","Payback of a purchase"],
+ aPyD:["Лет аренды, за которые окупается квартира. Чем короче, тем лучше.","Пәтер өтелетін жалдау жылдары. Қысқа болған сайын жақсы.","Years of rent needed to repay a flat. Shorter is better."],
+ aDis:["Цены по районам","Аудандар бойынша бағалар","Prices by district"],
+ aDisD:["Районные данные есть только для Алматы и Астаны. Цвет столбца показывает уровень района, он указан в легенде.","Аудандық деректер тек Алматы мен Астана үшін бар. Бағанның түсі аудан деңгейін көрсетеді, ол шартты белгілерде берілген.","District data is available only for Almaty and Astana. The bar colour shows the district level, see the legend."],
+ dAlm:["Алматы: тыс. ₸ за м², вторичное жильё, диапазон по объявлениям (Forbes Kazakhstan, сентябрь 2026). Реальные сделки обычно на 3–7% дешевле.","Алматы: мың ₸ / м², қайталама тұрғын үй, хабарландырулар бойынша ауқым (Forbes Kazakhstan, 2026 жылғы қыркүйек). Нақты мәмілелер әдетте 3–7% арзан.","Almaty: thous. ₸ per m², resale, range from listings (Forbes Kazakhstan, September 2026). Actual deals are usually 3–7% lower."],
+ dAst:["Астана: медианная цена однокомнатной квартиры, млн ₸ (krisha.kz, 4 ноября 2026). Это цена квартиры, а не за м².","Астана: бір бөлмелі пәтердің медианалық бағасы, млн ₸ (krisha.kz, 2026 жылғы 4 қараша). Бұл пәтердің бағасы, 1 м² емес.","Astana: median price of a one-room flat, m ₸ (krisha.kz, 4 November 2026). This is the flat price, not per m²."],
+ aCls:["Классы новостроек в Алматы","Алматыдағы жаңа құрылыс сыныптары","New-build classes in Almaty"],
+ aClsD:["Средняя цена нового жилья по классу, тыс. ₸ за м² (Homsters.kz, сентябрь 2026).","Сынып бойынша жаңа тұрғын үйдің орташа бағасы, мың ₸ / м² (Homsters.kz, 2026 жылғы қыркүйек).","Average price of new housing by class, thous. ₸ per m² (Homsters.kz, September 2026)."],
+ aClsX:["Элитное жильё дороже эконом-класса примерно в {0} раза.","Элиталық тұрғын үй эконом сыныптан шамамен {0} есе қымбат.","Elite housing costs about {0} times more than economy class."],
+ cH:["Сравнение городов","Қалаларды салыстыру","City comparison"],
+ cLead:["Выберите два города и сравните цены, рост, аренду, окупаемость и платёж по ипотеке.","Екі қаланы таңдап, баға, өсім, жалдау, өтелу мерзімі және ипотека төлемін салыстырыңыз.","Pick two cities and compare prices, growth, rent, payback and the mortgage payment."],
+ cA:["Первый город","Бірінші қала","First city"],cB:["Второй город","Екінші қала","Second city"],
+ cMetric:["Показатель","Көрсеткіш","Indicator"],
+ cPay:["Платёж по ипотеке в месяц, ₸","Ипотека бойынша айлық төлем, ₸","Monthly mortgage payment, ₸"],
+ cNote:["Лучшее значение выделено цветом: ниже цена, платёж и срок окупаемости, выше рост. Платёж посчитан для квартиры 45 м² на вторичном рынке: взнос 20%, ставка 16%, срок 15 лет.","Ең жақсы мән түспен белгіленген: баға, төлем және өтелу мерзімі төмен, өсім жоғары. Төлем қайталама тұрғын үйдегі 45 м² пәтер үшін есептелген: жарна 20%, мөлшерлеме 16%, мерзімі 15 жыл.","The better value is highlighted: lower price, payment and payback, higher growth. The payment is for a 45 m² resale flat: 20% down, 16% rate, 15 years."],
+ cV1:["Дешевле купить: {0}","Сатып алу арзанырақ: {0}","Cheaper to buy: {0}"],
+ cV2:["Быстрее окупается: {0}","Тезірек өтеледі: {0}","Pays back faster: {0}"],
+ cV3:["Цены растут быстрее: {0}","Баға жылдамырақ өсуде: {0}","Prices grow faster: {0}"],
+ cSame:["Выберите два разных города.","Екі түрлі қаланы таңдаңыз.","Choose two different cities."],
+ kH:["Калькулятор ипотеки","Ипотека калькуляторы","Mortgage calculator"],
+ kLead:["Выберите город и параметры кредита. Расчёт аннуитетный, результат обновляется сразу.","Қала мен несие параметрлерін таңдаңыз. Есептеу аннуитетті, нәтиже бірден жаңарады.","Choose a city and loan terms. The calculation is annuity-based and updates instantly."],
+ kMk:["Рынок","Нарық","Market"],
+ kArea:["Площадь, м²","Ауданы, м²","Area, m²"],
+ kDp:["Первоначальный взнос, %","Алғашқы жарна, %","Down payment, %"],
+ kRate:["Ставка, % годовых","Жылдық мөлшерлеме, %","Interest rate, % a year"],
+ kYrs:["Срок, лет","Мерзімі, жыл","Term, years"],
+ kMonth:["Платёж в месяц","Айлық төлем","Monthly payment"],
+ kPrice:["Стоимость квартиры","Пәтер құны","Flat price"],
+ kDpv:["Первоначальный взнос","Алғашқы жарна","Down payment"],
+ kLoan:["Сумма кредита","Несие сомасы","Loan amount"],
+ kOver:["Переплата","Артық төлем","Overpayment"],
+ kTotal:["Всего выплат за весь срок","Бүкіл мерзім бойынша барлық төлем","Total paid over the term"],
+ kShare:["Доля процентов в выплатах","Төлемдегі пайыздар үлесі","Interest share of payments"],
+ kExp:["Переплата это сумма всех процентов за весь срок кредита. Расчёт аннуитетный, без комиссий и страховки.","Артық төлем несие мерзімі бойы барлық пайыздардың сомасы. Есептеу аннуитетті, комиссиясыз және сақтандырусыз.","Overpayment is the sum of all interest over the whole loan term. The calculation is annuity-based, without fees or insurance."],
+ kErr:["Проверьте значения: площадь и срок больше нуля, взнос меньше 100%, ставка не отрицательная.","Мәндерді тексеріңіз: ауданы мен мерзімі нөлден үлкен, жарна 100%-дан аз, мөлшерлеме теріс емес.","Check the values: area and term above zero, down payment below 100%, rate not negative."],
+ uH:["О проекте","Жоба туралы","About the project"],
+ uGoal:["Цель и аудитория","Мақсаты мен аудиториясы","Purpose and audience"],
+ uGoalT:["Сайт помогает людям, которые думают о покупке жилья, увидеть разницу между городами Казахстана и оценить платёж по ипотеке до визита в банк. Тема проекта: разработка аналитического веб-сайта для исследования рынка недвижимости Казахстана.","Сайт тұрғын үй сатып алуды ойлайтын адамдарға Қазақстан қалалары арасындағы айырмашылықты көруге және банкке барар алдында ипотека бойынша төлемді бағалауға көмектеседі. Жоба тақырыбы: Қазақстанның жылжымайтын мүлік нарығын зерттеуге арналған аналитикалық веб-сайтты әзірлеу.","The site helps people who are thinking about buying a home to see the differences between Kazakhstan's cities and estimate a mortgage payment before visiting a bank. Project topic: development of an analytical website for researching Kazakhstan's real estate market."],
+ uCity:["Какие города охвачены","Қандай қалалар қамтылған","Which cities are covered"],
+ uCityT:["Двадцать городов, по которым Бюро национальной статистики публикует цены на жильё: три города республиканского значения (Астана, Алматы, Шымкент) и областные центры. Более мелкие города в официальной статистике цен отдельно не представлены.","Ұлттық статистика бюросы тұрғын үй бағаларын жариялайтын жиырма қала: республикалық маңызы бар үш қала (Астана, Алматы, Шымкент) және облыс орталықтары. Шағын қалалар бағаның ресми статистикасында бөлек берілмейді.","Twenty cities for which the Bureau of National Statistics publishes housing prices: three cities of republican significance (Astana, Almaty, Shymkent) and regional centres. Smaller towns are not reported separately in official price statistics."],
+ uAi:["Какие ИИ-инструменты мы использовали","Біз қандай ЖИ құралдарын қолдандық","Which AI tools we used"],
+ uAi1:["<b>Claude</b> (компания Anthropic), модель <b>Claude Sonnet 5.5</b>: помощь в планировании проекта, поиске и проверке данных, написании промптов и кода сайта.","<b>Claude</b> (Anthropic компаниясы), <b>Claude Sonnet 5.5</b> моделі: жобаны жоспарлауға, деректерді іздеу мен тексеруге, промпттар мен сайт кодын жазуға көмек.","<b>Claude</b> (Anthropic), model <b>Claude Sonnet 5.5</b>: help with project planning, finding and checking data, and writing prompts and site code."],
+ uAi2:["<b>Lovable</b> (платформа для создания сайтов с помощью ИИ): первая версия сайта и интерфейс по нашим промптам.","<b>Lovable</b> (жасанды интеллект көмегімен сайт жасау платформасы): біздің промпттар бойынша сайттың алғашқы нұсқасы мен интерфейсі.","<b>Lovable</b> (an AI platform for building websites): the first version of the site and its interface from our prompts."],
+ uAiN:["Все данные, расчёты и тексты мы проверили вручную. Помощник на сайте работает на готовых правилах и не является нейросетью.","Барлық деректерді, есептеулер мен мәтіндерді қолмен тексердік. Сайттағы көмекші дайын ережелермен жұмыс істейді және нейрожелі емес.","We checked all data, calculations and texts by hand. The assistant on the site works on ready-made rules and is not a neural network."],
+ uTech:["Технологии сайта","Сайт технологиялары","Site technology"],
+ uTechT:["Страницы, расчёты, помощник и переключение языков написаны на HTML, CSS и JavaScript. Графики построены средствами HTML, CSS и JavaScript без внешних библиотек: каждый столбец это блок, длина которого пропорциональна значению.","Беттер, есептеулер, көмекші және тілдерді ауыстыру HTML, CSS және JavaScript тілдерінде жазылған. Графиктер сыртқы кітапханасыз HTML, CSS және JavaScript құралдарымен салынған: әр баған ұзындығы мәнге пропорционал блок.","Pages, calculations, the assistant and language switching are written in HTML, CSS and JavaScript. Charts are drawn with HTML, CSS and JavaScript only, without external libraries: each bar is a block whose length is proportional to the value."],
+ uReg:["Регионы","Аймақтар","Regions"],
+ uRegT:["Города разделены на девять регионов по географическому положению. Юго-восток: Алматы, Конаев, Талдыкорган. Юг: Шымкент, Тараз, Туркестан, Кызылорда. Юго-запад: Актау. Запад: Атырау. Северо-запад: Актобе, Уральск. Север: Костанай, Кокшетау, Петропавловск. Северо-восток: Павлодар. Восток: Усть-Каменогорск, Семей. Центр: Астана, Караганда, Жезказган.","Қалалар географиялық орналасуы бойынша тоғыз аймаққа бөлінген. Оңтүстік-шығыс: Алматы, Қонаев, Талдықорған. Оңтүстік: Шымкент, Тараз, Түркістан, Қызылорда. Оңтүстік-батыс: Ақтау. Батыс: Атырау. Солтүстік-батыс: Ақтөбе, Орал. Солтүстік: Қостанай, Көкшетау, Петропавл. Солтүстік-шығыс: Павлодар. Шығыс: Өскемен, Семей. Орталық: Астана, Қарағанды, Жезқазған.","Cities are grouped into nine regions by geographic position. South-East: Almaty, Konaev, Taldykorgan. South: Shymkent, Taraz, Turkistan, Kyzylorda. South-West: Aktau. West: Atyrau. North-West: Aktobe, Oral. North: Kostanay, Kokshetau, Petropavlovsk. North-East: Pavlodar. East: Ust-Kamenogorsk, Semey. Center: Astana, Karaganda, Zhezkazgan."],
+ uSrc:["Источники данных","Деректер көздері","Data sources"],
+ uSrcN:["Данные актуальны на ноябрь 2026 года (районы Алматы и классы новостроек: сентябрь 2026; районы Астаны: 4 ноября 2026). Цены по районам и классам взяты из объявлений и могут отличаться от цен сделок на 3–7%. Аренда на 45 м² посчитана как аренда за 1 м² умножить на 45. Рост цен за год взят из объявлений krisha.kz, для Конаева и Жезказгана данных нет.","Деректер 2026 жылғы қарашаға өзекті (Алматы аудандары мен жаңа құрылыс сыныптары: 2026 жылғы қыркүйек; Астана аудандары: 2026 жылғы 4 қараша). Аудандар мен сыныптар бойынша бағалар хабарландырулардан алынған және мәміле бағасынан 3–7% өзгеше болуы мүмкін. 45 м² жалдау бағасы 1 м² жалдау бағасын 45-ке көбейту арқылы есептелген. Жылдық баға өсімі krisha.kz хабарландыруларынан алынған, Қонаев пен Жезқазған бойынша дерек жоқ.","Data is current as of November 2026 (Almaty districts and new-build classes: September 2026; Astana districts: 4 November 2026). District and class prices come from listings and may differ from deal prices by 3–7%. Rent for 45 m² is rent per m² multiplied by 45. Annual price growth comes from krisha.kz listings; there is no data for Konaev and Zhezkazgan."],
+ foot:["Учебный проект по дисциплине «ИКТ», Университет Нархоз. Авторы: Сейдахметова Эльвира, Бедюрова София. © 2026","«АКТ» пәні бойынша оқу жобасы, Нархоз университеті. Авторлары: Сейдахметова Эльвира, Бедюрова София. © 2026","Course project for the discipline “ICT”, Narxoz University. Authors: Elvira Seidakhmetova, Sofia Bedyurova. © 2026"],
+ csvH:[["Город","Регион","Цена вторичного жилья, тыс. ₸/м²","Цена новостроек, тыс. ₸/м²","Рост за год, %","Аренда 45 м², тыс. ₸/мес","Окупаемость, лет"],["Қала","Аймақ","Қайталама тұрғын үй бағасы, мың ₸/м²","Жаңа құрылыс бағасы, мың ₸/м²","Жылдық өсім, %","Жалдау 45 м², мың ₸/ай","Өтелу мерзімі, жыл"],["City","Region","Resale price, thous. ₸/m²","New-build price, thous. ₸/m²","Annual growth, %","Rent 45 m², thous. ₸/mo","Payback, years"]],
+ /* помощник */
+ botT:["Помощник","Көмекші","Assistant"],
+ botSub:["Отвечает по данным сайта. Это не нейросеть, а помощник на готовых правилах.","Сайт деректері бойынша жауап береді. Бұл нейрожелі емес, дайын ережелері бар көмекші.","Answers from the site's data. It is a rule-based helper, not a neural network."],
+ botOpen:["Открыть помощника","Көмекшіні ашу","Open assistant"],
+ botClose:["Закрыть","Жабу","Close"],
+ botPh:["Задайте вопрос","Сұрақ қойыңыз","Ask a question"],
+ botSend:["Отправить","Жіберу","Send"],
+ botHi:["Здравствуйте! Я отвечу на базовые вопросы о ценах на жильё, аренде, окупаемости и ипотеке. Можно назвать город, например: «Сколько стоит жильё в Астане?»","Сәлеметсіз бе! Тұрғын үй бағасы, жалдау, өтелу мерзімі және ипотека туралы қарапайым сұрақтарға жауап беремін. Қаланы атауға болады, мысалы: «Астанада тұрғын үй қанша тұрады?»","Hello! I can answer basic questions about housing prices, rent, payback and mortgages. You can name a city, for example: “How much does housing cost in Astana?”"],
+ q1:["Где самое дорогое жильё?","Ең қымбат тұрғын үй қайда?","Where is housing most expensive?"],
+ q2:["Где самое доступное жильё?","Ең арзан тұрғын үй қайда?","Where is housing most affordable?"],
+ q3:["Где быстрее окупается покупка?","Сатып алу қайда тезірек өтеледі?","Where does a purchase pay back fastest?"],
+ q4:["Как посчитать ипотеку?","Ипотеканы қалай есептеуге болады?","How do I calculate a mortgage?"],
+ q5:["Откуда данные?","Деректер қайдан?","Where does the data come from?"],
+ aHi:["Здравствуйте! Чем могу помочь?","Сәлеметсіз бе! Немен көмектесе аламын?","Hello! How can I help?"],
+ aCity:["{0}: вторичное жильё {1} тыс. ₸ за м², новостройки {2} тыс. ₸ за м², аренда 45 м² около {3} тыс. ₸ в месяц, окупаемость {4} года, рост цен за год {5}. Регион: {6}.","{0}: қайталама тұрғын үй {1} мың ₸ / м², жаңа құрылыс {2} мың ₸ / м², 45 м² жалдау ай сайын шамамен {3} мың ₸, өтелу мерзімі {4} жыл, жылдық баға өсімі {5}. Аймақ: {6}.","{0}: resale {1} thous. ₸ per m², new builds {2} thous. ₸ per m², rent for 45 m² about {3} thous. ₸ a month, payback {4} years, annual price growth {5}. Region: {6}."],
+ aShort:["{0}: {1} тыс. ₸ за м², окупаемость {2} г., рост за год {3}.","{0}: {1} мың ₸ / м², өтелу {2} жыл, жылдық өсім {3}.","{0}: {1} thous. ₸ per m², payback {2} yrs, annual growth {3}."],
+ aTop:["Самый дорогой город по цене вторичного жилья: {0}, {1} тыс. ₸ за м². Далее: {2} ({3}) и {4} ({5}).","Қайталама тұрғын үй бағасы бойынша ең қымбат қала: {0}, {1} мың ₸ / м². Одан кейін: {2} ({3}) және {4} ({5}).","Most expensive city by resale price: {0}, {1} thous. ₸ per m². Next: {2} ({3}) and {4} ({5})."],
+ aLow:["Самый доступный город: {0}, {1} тыс. ₸ за м². Далее: {2} ({3}) и {4} ({5}).","Ең арзан қала: {0}, {1} мың ₸ / м². Одан кейін: {2} ({3}) және {4} ({5}).","Most affordable city: {0}, {1} thous. ₸ per m². Next: {2} ({3}) and {4} ({5})."],
+ aGrow:["Быстрее всего растут цены: {0} ({1} за год), {2} ({3}), {4} ({5}). Данные о росте есть не для всех городов.","Баға ең жылдам өсетін қалалар: {0} (жылына {1}), {2} ({3}), {4} ({5}). Өсім туралы дерек барлық қалалар бойынша жоқ.","Fastest price growth: {0} ({1} a year), {2} ({3}), {4} ({5}). Growth data is not available for every city."],
+ aPay:["Быстрее всего окупается покупка: {0} ({1} года), {2} ({3}), {4} ({5}). Окупаемость показывает, за сколько лет аренда покроет цену квартиры. Налоги и простои не учитываются.","Сатып алу ең тез өтелетін қалалар: {0} ({1} жыл), {2} ({3}), {4} ({5}). Өтелу мерзімі жалдау ақысы пәтер бағасын неше жылда жабатынын көрсетеді. Салықтар мен бос тұру уақыты ескерілмейді.","Fastest payback of a purchase: {0} ({1} years), {2} ({3}), {4} ({5}). Payback shows in how many years rent covers the price of a flat. Taxes and vacancy are not included."],
+ aRent:["Аренда 45 м² в месяц. Выше всего: {0} ({1} тыс. ₸), {2} ({3} тыс. ₸). Ниже всего: {4} ({5} тыс. ₸).","45 м² жалдау ай сайын. Ең жоғары: {0} ({1} мың ₸), {2} ({3} мың ₸). Ең төмен: {4} ({5} мың ₸).","Rent for 45 m² a month. Highest: {0} ({1} thous. ₸), {2} ({3} thous. ₸). Lowest: {4} ({5} thous. ₸)."],
+ aMort:["Ипотека считается по аннуитетной схеме: равными ежемесячными платежами. В калькуляторе выберите город, площадь, взнос, ставку и срок, и сайт покажет платёж, переплату и общую сумму выплат.","Ипотека аннуитетті схема бойынша есептеледі: ай сайын тең төлемдермен. Калькуляторда қаланы, ауданын, жарнаны, мөлшерлемені және мерзімді таңдаңыз, сайт төлемді, артық төлемді және жалпы сомасын көрсетеді.","A mortgage is calculated with an annuity scheme: equal monthly payments. In the calculator choose a city, area, down payment, rate and term, and the site shows the payment, overpayment and total paid."],
+ aMortC:["{0}: квартира 45 м² на вторичном рынке, взнос 20%, ставка 16%, срок 15 лет. Платёж около {1} ₸ в месяц, переплата около {2} ₸. Свои значения подставьте в калькуляторе.","{0}: қайталама нарықтағы 45 м² пәтер, жарна 20%, мөлшерлеме 16%, мерзімі 15 жыл. Төлем айына шамамен {1} ₸, артық төлем шамамен {2} ₸. Өз мәндеріңізді калькуляторға енгізіңіз.","{0}: a 45 m² resale flat, 20% down, 16% rate, 15 years. Payment about {1} ₸ a month, overpayment about {2} ₸. Enter your own values in the calculator."],
+ aCmp:["Выберите два города на странице «Сравнение городов»: там рядом цена, рост, аренда, окупаемость и платёж по ипотеке. Можно также назвать два города в вопросе.","«Қалаларды салыстыру» бетінде екі қаланы таңдаңыз: онда баға, өсім, жалдау, өтелу мерзімі және ипотека төлемі қатар тұрады. Сұрақта екі қаланы атауға да болады.","Choose two cities on the “City comparison” page: price, growth, rent, payback and mortgage payment sit side by side. You can also name two cities in your question."],
+ aSrc:["Данные: Бюро национальной статистики РК за ноябрь 2026 (цены и аренда по 20 городам), рост цен за год по объявлениям krisha.kz. Ссылки на источники на странице «О проекте».","Деректер: ҚР Ұлттық статистика бюросы, 2026 жылғы қараша (20 қала бойынша баға мен жалдау), жылдық баға өсімі krisha.kz хабарландырулары бойынша. Көздерге сілтемелер «Жоба туралы» бетінде.","Data: Bureau of National Statistics of Kazakhstan, November 2026 (prices and rent in 20 cities), annual growth from krisha.kz listings. Source links are on the “About” page."],
+ aReg:["Города разделены на 9 регионов по географическому положению, например Алматы это юго-восток, Шымкент юг, Астана центр. Фильтр по региону есть на странице «Рынок по городам».","Қалалар географиялық орналасуы бойынша 9 аймаққа бөлінген, мысалы Алматы оңтүстік-шығыс, Шымкент оңтүстік, Астана орталық. Аймақ бойынша сүзгі «Қалалар бойынша нарық» бетінде.","Cities are grouped into 9 regions by geographic position, for example Almaty is south-east, Shymkent south, Astana center. The region filter is on the “Market by city” page."],
+ bDis:["Цены по районам есть для Алматы и Астаны, блок «Цены по районам» в «Аналитике». Самые дорогие районы Алматы: Медеуский и Бостандыкский; в Астане: Есиль.","Аудандар бойынша бағалар Алматы мен Астана үшін бар, «Талдау» бетіндегі «Аудандар бойынша бағалар» бөлімі. Алматыдағы ең қымбат аудандар: Медеу және Бостандық; Астанада: Есіл.","District prices are available for Almaty and Astana, in the “Prices by district” block of “Analytics”. The most expensive districts in Almaty are Medeu and Bostandyk; in Astana, Yesil."],
+ bCls:["Классы новостроек Алматы, тыс. ₸ за м²: эконом {0}, комфорт {1}, бизнес {2}, элит {3} (Homsters.kz, сентябрь 2026).","Алматыдағы жаңа құрылыс сыныптары, мың ₸ / м²: эконом {0}, комфорт {1}, бизнес {2}, элит {3} (Homsters.kz, 2026 жылғы қыркүйек).","Almaty new-build classes, thous. ₸ per m²: economy {0}, comfort {1}, business {2}, elite {3} (Homsters.kz, September 2026)."],
+ aNew:["Цены новостроек и вторичного жилья сравниваются в «Аналитике», блок «Первичный и вторичный рынок». Например, {0}: новостройки {1}, вторичное жильё {2} тыс. ₸ за м².","Жаңа құрылыс пен қайталама тұрғын үй бағалары «Талдау» бетіндегі «Бастапқы және қайталама нарық» бөлімінде салыстырылады. Мысалы, {0}: жаңа құрылыс {1}, қайталама тұрғын үй {2} мың ₸ / м².","New-build and resale prices are compared in “Analytics”, in the “New builds and resale market” block. For example, {0}: new builds {1}, resale {2} thous. ₸ per m²."],
+ aLang:["Язык меняется кнопками RU, KZ, EN вверху справа. Выбор запоминается.","Тіл жоғарғы оң жақтағы RU, KZ, EN батырмаларымен ауыстырылады. Таңдау есте сақталады.","Switch the language with the RU, KZ, EN buttons at the top right. Your choice is remembered."],
+ aAuth:["Сайт сделали Сейдахметова Эльвира и Бедюрова София: учебный проект Университета Нархоз по дисциплине «ИКТ».","Сайтты Сейдахметова Эльвира мен Бедюрова София жасады: Нархоз университетінің «АКТ» пәні бойынша оқу жобасы.","The site was made by Elvira Seidakhmetova and Sofia Bedyurova: a Narxoz University course project for “ICT”."],
+ aAi:["Сайт создан с помощью ИИ: Claude (модель Claude Sonnet 5.5) и Lovable. Подробности на странице «О проекте». Этот помощник работает на готовых правилах и не является нейросетью.","Сайт жасанды интеллект көмегімен жасалған: Claude (Claude Sonnet 5.5 моделі) және Lovable. Толығырақ «Жоба туралы» бетінде. Бұл көмекші дайын ережелермен жұмыс істейді және нейрожелі емес.","The site was built with AI: Claude (model Claude Sonnet 5.5) and Lovable. Details are on the “About” page. This assistant works on ready-made rules and is not a neural network."],
+ aNo:["Я не нашёл ответа на этот вопрос. Попробуйте спросить про цену жилья в конкретном городе, где дороже или дешевле, где быстрее окупается, про аренду, ипотеку или источники данных.","Бұл сұраққа жауап таппадым. Нақты қаладағы тұрғын үй бағасын, қайда қымбат немесе арзан екенін, қайда тезірек өтелетінін, жалдауды, ипотеканы немесе деректер көздерін сұраңыз.","I could not find an answer to that. Try asking about housing prices in a specific city, where it is more or less expensive, where a purchase pays back fastest, rent, mortgages or data sources."]
+};
+var NAVK={home:"nHome",market:"nMarket",analytics:"nAnalytics",compare:"nCompare",calc:"nCalc",about:"nAbout"};
+var QK=["q1","q2","q3","q4","q5"];
+
+/* ---------- Помощники ---------- */
+var $=function(id){return document.getElementById(id)};
+function tt(k){var v=T[k];if(!v)return k;var s=v[IDX[S.lang]]||v[0];for(var i=1;i<arguments.length;i++)s=s.split("{"+(i-1)+"}").join(arguments[i]);return s}
+function nm(o){return o.n[IDX[S.lang]]||o.n[0]}
+function fmt(n,d){d=d||0;try{return new Intl.NumberFormat(LOC[S.lang],{minimumFractionDigits:d,maximumFractionDigits:d}).format(n)}catch(e){return n.toFixed(d)}}
+function sgn(n){return n==null?"—":(n>0?"+":n<0?"−":"")+fmt(Math.abs(n),1)+"%"}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function K(c){return Math.round(c.sec/1000)}
+function KN(c){return Math.round(c.neu/1000)}
+function R45(c){return c.rent*45/1000}
+function PB(c){return c.sec/(c.rent*12)}
+function GG(c){return c.g==null?-1e9:c.g}
+function byId(id){for(var i=0;i<CITIES.length;i++)if(CITIES[i].id===id)return CITIES[i];return CITIES[0]}
+function dot(c){return'<span class="dot" style="background:'+c.col+'"></span>'}
+function sorted(f,desc){return CITIES.slice().sort(function(a,b){return desc?f(b)-f(a):f(a)-f(b)})}
+function pay(loan,rate,yrs){var r=rate/1200,n=yrs*12;return r?loan*r/(1-Math.pow(1+r,-n)):loan/n}
+function save(){try{if(window.claude&&window.claude.hot&&window.claude.hot.snapshot)window.claude.hot.snapshot(function(){return JSON.parse(JSON.stringify(S))})}catch(e){}}
+function store(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+function stored(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function heat(v,min,max){var p=max>min?(v-min)/(max-min):0;return Math.round(6+p*30)}
+function opts(list,sel,lab){return list.map(function(x){return'<option value="'+x.id+'"'+(x.id===sel?" selected":"")+">"+esc(lab?lab(x):nm(x))+"</option>"}).join("")}
+function lv(l){return'<span class="lv"><i style="background:'+LVC[l]+'"></i>'+LVL[l][IDX[S.lang]]+"</span>"}
+function legend(levels){return'<div class="legend">'+levels.map(function(l){return'<span><i class="sw" style="background:'+LVC[l]+'"></i>'+LVL[l][IDX[S.lang]]+"</span>"}).join("")+"</div>"}
+
+/* ---------- Шапка и подвал ---------- */
+function chrome(){
+  document.documentElement.lang=S.lang;
+  document.title=tt("title");
+  $("brand").innerHTML=tt("brand");
+  $("theme").setAttribute("aria-label",tt("themeL"));
+  $("nav").setAttribute("aria-label",tt("menuL"));
+  $("nav").innerHTML=PAGES.map(function(p){return'<a href="#'+p+'"'+(S.page===p?' aria-current="page"':"")+">"+tt(NAVK[p])+"</a>"}).join("");
+  Array.prototype.forEach.call(document.querySelectorAll("#langs button"),function(b){b.setAttribute("aria-pressed",b.dataset.lang===S.lang?"true":"false")});
+  $("foot").textContent=tt("foot");
+  botChrome();
+}
+
+/* ---------- Страницы ---------- */
+function bars(list,val,max,fmtv){
+  return list.map(function(c){return'<div class="row"><span>'+dot(c)+esc(nm(c))+'</span><div class="trk"><div class="fill" style="left:0;width:'+(val(c)/max*100).toFixed(1)+'%;background:'+c.col+'"></div></div><span class="v">'+fmtv(c)+"</span></div>"}).join("")
+}
+function pHome(){
+  var byP=sorted(function(c){return c.sec},true),mx=byP[0].sec;
+  var avg=CITIES.reduce(function(s,c){return s+c.sec},0)/CITIES.length/1000;
+  var fast=sorted(GG,true)[0],quick=sorted(PB,false)[0],cheap=byP[byP.length-1];
+  var falling=CITIES.filter(function(c){return c.g!=null&&c.g<0}).map(nm);
+  var top5=byP.slice(0,5);
+  var h='<section class="hero"><div><h1>'+tt("h1")+'</h1><p class="mu">'+tt("lead")+'</p><a class="btn" href="#compare">'+tt("openCmp")+'</a></div>';
+  h+='<div class="card" style="margin:0"><h3>'+tt("topCities")+'</h3><p class="mu sm" style="margin:0 0 6px">'+tt("topUnit")+"</p>"+bars(top5,function(c){return c.sec},mx,function(c){return fmt(K(c))})+"</div></section>";
+  h+='<div class="stats"><div class="card"><b>'+fmt(avg)+" "+tt("kt")+'</b><span class="mu">'+tt("stAvg")+'</span></div>';
+  h+='<div class="card"><b>'+dot(fast)+esc(nm(fast))+'</b><span class="mu">'+tt("stGrow",sgn(fast.g))+"</span></div>";
+  h+='<div class="card"><b>'+dot(quick)+esc(nm(quick))+'</b><span class="mu">'+tt("stPay",fmt(PB(quick),1))+"</span></div></div>";
+  h+='<div class="card"><h2>'+tt("concl")+"</h2><ul>";
+  h+="<li>"+tt("c1",esc(nm(byP[0])),fmt(K(byP[0])))+"</li><li>"+tt("c2",esc(nm(cheap)),fmt(K(cheap)))+"</li>";
+  h+="<li>"+tt("c3",fmt(byP[0].sec/cheap.sec,1))+"</li><li>"+tt("c4",esc(nm(fast)),sgn(fast.g))+"</li><li>"+tt("c5",esc(nm(quick)),fmt(PB(quick),1))+"</li>";
+  if(falling.length)h+="<li>"+tt("c6",esc(falling.join(", ")))+"</li>";
+  h+='</ul></div><p class="mu sm">'+tt("dataNote")+"</p>";
+  return h;
+}
+function pMarket(){
+  var regs=[];CITIES.forEach(function(c){if(regs.indexOf(c.r)<0)regs.push(c.r)});
+  var h="<h2>"+tt("mH")+'</h2><p class="mu">'+tt("mLead")+"</p>";
+  h+='<div class="tools"><select id="reg" aria-label="'+esc(tt("region"))+'"><option value="">'+tt("mAllReg")+"</option>"+regs.map(function(r){return'<option value="'+r+'"'+(S.reg===r?" selected":"")+">"+REG[r][IDX[S.lang]]+"</option>"}).join("")+"</select>";
+  h+='<select id="srt" aria-label="Sort">'+[["p","sP"],["g","sG"],["y","sY"],["n","sN"]].map(function(o){return'<option value="'+o[0]+'"'+(S.sort===o[0]?" selected":"")+">"+tt(o[1])+"</option>"}).join("")+"</select></div>";
+  h+='<div class="card wrap"><table><thead><tr><th>'+tt("city")+"</th><th>"+tt("region")+'</th><th class="num">'+tt("pSec")+'</th><th class="num">'+tt("growth")+'</th><th class="num">'+tt("rent45")+'</th><th class="num">'+tt("payback")+'</th></tr></thead><tbody id="mbody"></tbody></table></div>';
+  h+='<div class="tools"><button type="button" class="btn" id="dl">'+tt("csvDl")+'</button><button type="button" class="btn alt" id="cp">'+tt("csvCp")+'</button><span id="cmsg" class="mu sm" aria-live="polite"></span></div>';
+  h+='<p class="mu sm">'+tt("mNote")+"</p>";
+  return h;
+}
+function marketRows(){
+  var mx=Math.max.apply(null,CITIES.map(function(c){return c.sec}));
+  var L=CITIES.filter(function(c){return!S.reg||c.r===S.reg});
+  L.sort(function(a,b){return S.sort==="p"?b.sec-a.sec:S.sort==="g"?GG(b)-GG(a):S.sort==="y"?PB(a)-PB(b):nm(a).localeCompare(nm(b),LOC[S.lang])});
+  return L.map(function(c){return"<tr><td><b>"+dot(c)+esc(nm(c))+"</b></td><td>"+REG[c.r][IDX[S.lang]]+'</td><td class="num"><div class="mini"><span>'+fmt(K(c))+'</span><div class="trk"><div class="fill" style="left:0;width:'+(c.sec/mx*100).toFixed(1)+"%;background:"+c.col+'"></div></div></div></td><td class="num '+(c.g==null?"":c.g<0?"dn":"up")+'">'+sgn(c.g)+'</td><td class="num">'+fmt(R45(c))+'</td><td class="num">'+fmt(PB(c),1)+"</td></tr>"}).join("");
+}
+function csvText(){
+  var en=S.lang==="en",d=en?".":",",sep=en?",":";";
+  function n(x,k){return(k?x.toFixed(k):String(x)).replace(".",d)}
+  var rows=[T.csvH[IDX[S.lang]]];
+  sorted(function(c){return c.sec},true).forEach(function(c){rows.push([nm(c),REG[c.r][IDX[S.lang]],K(c),KN(c),c.g==null?"":n(c.g,1),Math.round(R45(c)),n(PB(c),1)])});
+  return rows.map(function(r){return r.map(function(x){x=String(x);return x.indexOf(sep)>-1||x.indexOf('"')>-1?'"'+x.replace(/"/g,'""')+'"':x}).join(sep)}).join("\n");
+}
+function pAnalytics(){
+  var h="<h2>"+tt("aH")+'</h2><p class="mu">'+tt("aLead")+"</p>";
+  var mm=function(f,list){var a=(list||CITIES).map(f);return[Math.min.apply(null,a),Math.max.apply(null,a)]};
+  var withG=CITIES.filter(function(c){return c.g!=null});
+  var rS=mm(K),rN=mm(KN),rG=mm(function(c){return c.g},withG),rR=mm(R45),rP=mm(PB);
+  var byP=sorted(function(c){return c.sec},true),top3=byP.slice(0,3).map(function(c){return c.id}),low3=byP.slice(-3).map(function(c){return c.id});
+  function cell(v,r,txt,cls){return'<td class="num '+(cls||"")+'" style="background:color-mix(in srgb,var(--ac) '+heat(v,r[0],r[1])+'%,transparent)">'+txt+"</td>"}
+  h+='<div class="card"><h3>'+tt("aHeat")+'</h3><p class="mu sm">'+tt("aHeatD")+'</p><div class="wrap"><table><thead><tr><th>'+tt("city")+'</th><th class="num">'+tt("pSec")+'</th><th class="num">'+tt("pNew")+'</th><th class="num">'+tt("growth")+'</th><th class="num">'+tt("rent45")+'</th><th class="num">'+tt("payback")+"</th></tr></thead><tbody>";
+  byP.forEach(function(c){
+    var chip=top3.indexOf(c.id)>-1?'<span class="chip hi">'+tt("hi")+"</span>":low3.indexOf(c.id)>-1?'<span class="chip lo">'+tt("lo")+"</span>":"";
+    h+="<tr><td><b>"+dot(c)+esc(nm(c))+"</b></td>"+cell(K(c),rS,fmt(K(c))+chip)+cell(KN(c),rN,fmt(KN(c)))+(c.g==null?'<td class="num mu">—</td>':cell(c.g,rG,sgn(c.g),c.g<0?"dn":"up"))+cell(R45(c),rR,fmt(R45(c)))+cell(PB(c),rP,fmt(PB(c),1))+"</tr>";
+  });
+  h+="</tbody></table></div>";
+  var gl=sorted(GG,true)[0],pq=sorted(PB,false)[0];
+  h+='<div class="chips"><span class="badge">'+tt("bExp")+": <b>"+esc(nm(byP[0]))+'</b></span><span class="badge">'+tt("bCheap")+": <b>"+esc(nm(byP[byP.length-1]))+'</b></span><span class="badge">'+tt("bGrow")+": <b>"+esc(nm(gl))+'</b></span><span class="badge">'+tt("bPay")+": <b>"+esc(nm(pq))+"</b></span></div></div>";
+  h+='<div class="card"><h3>'+tt("aBar")+'</h3><p class="mu sm">'+tt("aBarD")+"</p>"+bars(byP,function(c){return c.sec},byP[0].sec,function(c){return fmt(K(c))})+"</div>";
+  var mxn=Math.max.apply(null,CITIES.map(function(c){return Math.max(c.sec,c.neu)}));
+  h+='<div class="card"><h3>'+tt("aPN")+'</h3><p class="mu sm">'+tt("aPND")+'</p><div class="legend"><span><i class="sw" style="background:var(--ink)"></i>'+tt("lgSec")+'</span><span><i class="sw" style="background:var(--ink);opacity:.4"></i>'+tt("lgNew")+"</span></div>";
+  byP.forEach(function(c){var d=(c.neu-c.sec)/c.sec*100;
+    h+='<div class="row" style="align-items:start"><span style="padding-top:2px">'+dot(c)+esc(nm(c))+'</span><div><div class="trk" style="margin-bottom:4px"><div class="fill" style="left:0;width:'+(c.sec/mxn*100).toFixed(1)+"%;background:"+c.col+'"></div></div><div class="trk"><div class="fill" style="left:0;width:'+(c.neu/mxn*100).toFixed(1)+"%;background:"+c.col+';opacity:.4"></div></div></div><span class="v sm" style="text-align:right;line-height:1.25">'+fmt(K(c))+" / "+fmt(KN(c))+'<br><span class="'+(d>=0?"dn":"up")+'" style="font-weight:500;font-size:12px">'+(d>=0?tt("aMore",fmt(Math.abs(d),1)+"%"):tt("aLess",fmt(Math.abs(d),1)+"%"))+"</span></span></div>";
+  });
+  h+="</div>";
+  var gs=withG.slice().sort(function(a,b){return b.g-a.g}),gmin=Math.min(0,gs[gs.length-1].g)-1,gmax=gs[0].g+1,span=gmax-gmin,z=(0-gmin)/span*100;
+  var noG=CITIES.filter(function(c){return c.g==null}).map(nm);
+  h+='<div class="card"><h3>'+tt("aGr")+'</h3><p class="mu sm">'+tt("aGrD")+"</p>";
+  gs.forEach(function(c){var l=c.g>=0?z:z-Math.abs(c.g)/span*100,w=Math.abs(c.g)/span*100;
+    h+='<div class="row"><span>'+dot(c)+esc(nm(c))+'</span><div class="trk"><div class="fill" style="left:'+l.toFixed(1)+"%;width:"+w.toFixed(1)+"%;background:"+c.col+'"></div><div class="zero" style="left:'+z.toFixed(1)+'%"></div></div><span class="v '+(c.g<0?"dn":"up")+'">'+sgn(c.g)+"</span></div>"});
+  if(noG.length)h+='<p class="mu sm" style="margin-top:10px">'+tt("aGrN",esc(noG.join(", ")))+"</p>";
+  h+="</div>";
+  var ps=sorted(PB,false),pmax=PB(ps[ps.length-1]);
+  h+='<div class="card"><h3>'+tt("aPy")+'</h3><p class="mu sm">'+tt("aPyD")+"</p>"+bars(ps,PB,pmax,function(c){return fmt(PB(c),1)+" "+tt("yrs")})+"</div>";
+  h+='<div class="card"><h3>'+tt("aDis")+'</h3><p class="mu sm">'+tt("aDisD")+'</p><div class="seg" id="dseg" role="group"><button type="button" data-dc="almaty" aria-pressed="'+(S.dcity==="almaty")+'">'+esc(nm(byId("almaty")))+'</button><button type="button" data-dc="astana" aria-pressed="'+(S.dcity==="astana")+'">'+esc(nm(byId("astana")))+'</button></div><div id="dbody" style="margin-top:12px"></div></div>';
+  var cm=CLS[CLS.length-1].v;
+  h+='<div class="card"><h3>'+tt("aCls")+'</h3><p class="mu sm">'+tt("aClsD")+"</p>"+CLS.map(function(x){return'<div class="row"><span>'+esc(nm(x))+'</span><div class="trk"><div class="fill" style="left:0;width:'+(x.v/cm*100).toFixed(1)+"%;background:"+LVC[x.l]+'"></div></div><span class="v">'+fmt(x.v)+"</span></div>"}).join("")+'<p class="mu sm" style="margin-top:10px">'+tt("aClsX",fmt(CLS[3].v/CLS[0].v,1))+"</p></div>";
+  return h;
+}
+function districts(){
+  var b=$("dbody");if(!b)return;
+  var h="";
+  if(S.dcity==="almaty"){
+    var mx=1200;
+    h+=legend(["elite","center","mid","eco"])+'<p class="mu sm">'+tt("dAlm")+"</p>";
+    DALM.forEach(function(d){
+      h+='<div class="row dr"><span>'+esc(nm(d))+lv(d.l)+'</span><div class="trk"><div class="fill" style="left:'+(d.lo/mx*100).toFixed(1)+"%;width:"+((d.hi-d.lo)/mx*100).toFixed(1)+"%;background:"+LVC[d.l]+'"></div></div><span class="v">'+fmt(d.lo)+"–"+fmt(d.hi)+"</span></div>"});
+  }else{
+    var mxa=30;
+    h+=legend(["elite","biz","eco"])+'<p class="mu sm">'+tt("dAst")+"</p>";
+    DAST.forEach(function(d){
+      h+='<div class="row dr"><span>'+esc(nm(d))+lv(d.l)+'</span><div class="trk"><div class="fill" style="left:0;width:'+(d.v/mxa*100).toFixed(1)+"%;background:"+LVC[d.l]+'"></div></div><span class="v">'+fmt(d.v,1)+" "+tt("mln")+"</span></div>"});
+  }
+  b.innerHTML=h;
+}
+function cmpBody(){
+  var a=byId(S.c1),b=byId(S.c2),o=$("cmpbody");if(!o)return;
+  if(a.id===b.id){o.innerHTML='<p class="mu">'+tt("cSame")+"</p>";return}
+  var P=function(c){return pay(c.sec*45*0.8,16,15)};
+  var gw=(a.g==null||b.g==null)?0:(a.g>b.g?-1:a.g<b.g?1:0);
+  var rows=[
+   [tt("region"),REG[a.r][IDX[S.lang]],REG[b.r][IDX[S.lang]],0],
+   [tt("pSec"),fmt(K(a)),fmt(K(b)),K(a)<K(b)?-1:K(a)>K(b)?1:0],
+   [tt("pNew"),fmt(KN(a)),fmt(KN(b)),KN(a)<KN(b)?-1:KN(a)>KN(b)?1:0],
+   [tt("growth"),sgn(a.g),sgn(b.g),gw],
+   [tt("rent45"),fmt(R45(a)),fmt(R45(b)),0],
+   [tt("payback"),fmt(PB(a),1),fmt(PB(b),1),PB(a)<PB(b)?-1:PB(a)>PB(b)?1:0],
+   [tt("cPay"),fmt(P(a)),fmt(P(b)),P(a)<P(b)?-1:P(a)>P(b)?1:0]
+  ];
+  var h='<div class="card wrap"><table class="cmp"><thead><tr><th>'+tt("cMetric")+'</th><th class="num">'+dot(a)+esc(nm(a))+'</th><th class="num">'+dot(b)+esc(nm(b))+"</th></tr></thead><tbody>";
+  rows.forEach(function(r){h+="<tr><td>"+r[0]+'</td><td class="num '+(r[3]===-1?"win":"")+'">'+r[1]+'</td><td class="num '+(r[3]===1?"win":"")+'">'+r[2]+"</td></tr>"});
+  h+="</tbody></table></div>";
+  var w=function(x,y,f){return f(x)<f(y)?x:y};
+  h+='<div class="card"><ul style="margin:0"><li>'+tt("cV1",esc(nm(w(a,b,function(c){return c.sec}))))+"</li><li>"+tt("cV2",esc(nm(w(a,b,PB))))+"</li>";
+  if(gw!==0)h+="<li>"+tt("cV3",esc(nm(w(a,b,function(c){return-c.g}))))+"</li>";
+  h+='</ul></div><p class="mu sm">'+tt("cNote")+"</p>";
+  o.innerHTML=h;
+}
+function pCompare(){
+  return"<h2>"+tt("cH")+'</h2><p class="mu">'+tt("cLead")+'</p><div class="tools"><div style="flex:1 1 200px"><label for="c1">'+tt("cA")+'</label><select id="c1">'+opts(CITIES,S.c1)+'</select></div><div style="flex:1 1 200px"><label for="c2">'+tt("cB")+'</label><select id="c2">'+opts(CITIES,S.c2)+'</select></div></div><div id="cmpbody"></div>';
+}
+function calcBody(){
+  var c=S.calc,o=$("res");if(!o)return;
+  var city=byId(c.city),a=+c.area,dp=+c.dp,rt=+c.rate,y=+c.yrs;
+  if(!(a>0)||!(y>0)||!(dp>=0)||dp>=100||!(rt>=0)){o.innerHTML='<p class="err">'+tt("kErr")+"</p>";return}
+  var price=(c.mk==="neu"?city.neu:city.sec)*a,loan=price*(1-dp/100),p=pay(loan,rt,y),total=p*y*12,over=total-loan;
+  var L=function(k,v){return'<div class="l"><span>'+tt(k)+"</span><b>"+v+"</b></div>"};
+  o.innerHTML='<span class="mu sm">'+tt("kMonth")+'</span><span class="big">'+fmt(p)+" ₸</span>"+L("kPrice",fmt(price)+" ₸")+L("kDpv",fmt(price-loan)+" ₸")+L("kLoan",fmt(loan)+" ₸")+L("kOver",fmt(over)+" ₸")+L("kTotal",fmt(total)+" ₸")+L("kShare",fmt(over/total*100,1)+"%")+'<p class="mu sm" style="margin-top:12px">'+tt("kExp")+"</p>";
+}
+function pCalc(){
+  var c=S.calc;
+  return"<h2>"+tt("kH")+'</h2><p class="mu">'+tt("kLead")+'</p><div class="grid2"><div class="card"><label for="k-city">'+tt("city")+'</label><select id="k-city">'+opts(CITIES,c.city,function(x){return nm(x)+", "+fmt(K(x))+" "+tt("kt")+"/m²".replace("m²",S.lang==="en"?"m²":"м²")})+'</select><label for="k-mk">'+tt("kMk")+'</label><select id="k-mk"><option value="sec"'+(c.mk==="sec"?" selected":"")+">"+tt("lgSec")+'</option><option value="neu"'+(c.mk==="neu"?" selected":"")+">"+tt("lgNew")+'</option></select><label for="k-area">'+tt("kArea")+'</label><input id="k-area" type="number" min="10" max="300" value="'+esc(c.area)+'"><label for="k-dp">'+tt("kDp")+'</label><input id="k-dp" type="number" min="0" max="90" value="'+esc(c.dp)+'"><label for="k-rate">'+tt("kRate")+'</label><input id="k-rate" type="number" min="0" max="40" step="0.1" value="'+esc(c.rate)+'"><label for="k-yrs">'+tt("kYrs")+'</label><input id="k-yrs" type="number" min="1" max="30" value="'+esc(c.yrs)+'"></div><div class="card res" id="res"></div></div>';
+}
+function pAbout(){
+  var h="<h2>"+tt("uH")+'</h2><div class="grid2" style="margin-bottom:18px"><div class="card"><h3>'+tt("uGoal")+"</h3><p>"+tt("uGoalT")+"</p><h3>"+tt("uCity")+"</h3><p>"+tt("uCityT")+"</p><h3>"+tt("uReg")+"</h3><p>"+tt("uRegT")+'</p></div><div class="card"><h3>'+tt("uAi")+"</h3><ul><li>"+tt("uAi1")+"</li><li>"+tt("uAi2")+'</li></ul><p class="mu">'+tt("uAiN")+"</p><h3>"+tt("uTech")+"</h3><p>"+tt("uTechT")+"</p></div></div>";
+  h+='<div class="card"><h3>'+tt("uSrc")+'</h3><ol class="src" style="padding-left:20px;margin:0 0 10px">'+SOURCES.map(function(s){return'<li><a href="'+s.u+'" target="_blank" rel="noopener">'+esc(s.t[IDX[S.lang]])+"</a></li>"}).join("")+'</ol><p class="mu sm" style="margin:0">'+tt("uSrcN")+"</p></div>";
+  return h;
+}
+
+/* ---------- Помощник ---------- */
+function B(s){return"<b>"+esc(s)+"</b>"}
+function findCities(q){
+  var toks=q.split(/[^a-zа-яёәіңғүұқөһ0-9-]+/).filter(Boolean),found=[];
+  CITIES.forEach(function(c){
+    var stems=[];c.n.forEach(function(n){n=n.toLowerCase().replace(/ё/g,"е");stems.push(n.slice(0,Math.max(5,n.length-2)))});
+    var al=ALIAS[c.id]||[];al.forEach(function(a){stems.push(a)});
+    var hit=toks.some(function(t){if(/^семейн/.test(t))return false;return stems.some(function(s){return t.indexOf(s)===0})});
+    if(!hit&&al.some(function(a){return q.indexOf(a)>-1}))hit=true;
+    if(hit)found.push(c);
+  });
+  return found;
+}
+function botAnswer(raw){
+  var q=raw.toLowerCase().replace(/ё/g,"е"),cs=findCities(q),R=function(rx){return rx.test(q)};
+  var top=sorted(function(c){return c.sec},true),low=top.slice().reverse();
+  var asLink=function(t,l){return{t:t,l:l||[]}};
+  var three=function(list,a,b){var o=[];for(var i=0;i<3;i++)o.push(B(nm(list[i])),a(list[i]));return o};
+  if(cs.length>=2){
+    var a=cs[0],b=cs[1],sh=function(c){return tt("aShort",B(nm(c)),fmt(K(c)),fmt(PB(c),1),sgn(c.g))};
+    return asLink(sh(a)+"<br>"+sh(b)+"<br>"+tt("cV1",B(nm(K(a)<K(b)?a:b))),["compare"]);
+  }
+  if(cs.length===1){
+    var c=cs[0];
+    if(R(/ипотек|кредит|взнос|платеж|платёж|mortgage|loan|несие|жарна|төлем/)){
+      var p=pay(c.sec*45*0.8,16,15);
+      return asLink(tt("aMortC",B(nm(c)),fmt(p),fmt(p*180-c.sec*45*0.8)),["calc"]);
+    }
+    return asLink(tt("aCity",B(nm(c)),fmt(K(c)),fmt(KN(c)),fmt(R45(c)),fmt(PB(c),1),c.g==null?tt("noData"):sgn(c.g),REG[c.r][IDX[S.lang]]),["market","compare"]);
+  }
+  if(R(/привет|здравств|добр(ый|ое)|сәлем|салем|hello|\bhi\b|hey/))return asLink(tt("aHi"));
+  if(R(/автор|кто сдел|кто созда|кем созда|who made|who created|authors|авторлар|жасаған/))return asLink(tt("aAuth"),["about"]);
+  if(R(/\bии\b|нейрос|claude|lovable|\bai\b|жасанды|жи\b/))return asLink(tt("aAi"),["about"]);
+  if(R(/язык|тіл|language|казахск|english|англий/))return asLink(tt("aLang"));
+  if(R(/источник|откуда|данны|source|where.*data|дерек|көз/))return asLink(tt("aSrc"),["about"]);
+  if(R(/окупаем|окуп|өтел|payback|pay back/)){
+    var ps=sorted(PB,false);
+    return asLink(tt("aPay",B(nm(ps[0])),fmt(PB(ps[0]),1),B(nm(ps[1])),fmt(PB(ps[1]),1),B(nm(ps[2])),fmt(PB(ps[2]),1)),["analytics"]);
+  }
+  if(R(/ипотек|кредит|взнос|платеж|платёж|ставк|mortgage|loan|несие|жарна|төлем|мөлшерлем/))return asLink(tt("aMort"),["calc"]);
+  if(R(/сравни|сравнен|салыст|compare|\bvs\b/))return asLink(tt("aCmp"),["compare"]);
+  if(R(/район|аудан|district/))return asLink(tt("bDis"),["analytics"]);
+  if(R(/класс|эконом|элит|бизнес|комфорт|сынып|class|elite|economy/))return asLink(tt("bCls",fmt(CLS[0].v),fmt(CLS[1].v),fmt(CLS[2].v),fmt(CLS[3].v)),["analytics"]);
+  if(R(/регион|област|юго|аймақ|region/))return asLink(tt("aReg"),["market"]);
+  if(R(/новостр|вторичк|вторичн|первичн|new build|resale|жаңа құрылыс|қайталама/))return asLink(tt("aNew",B(nm(top[0])),fmt(KN(top[0])),fmt(K(top[0]))),["analytics"]);
+  if(R(/аренд|снять|сдать|жалд|rent/)){
+    var rs=sorted(R45,true);
+    return asLink(tt("aRent",B(nm(rs[0])),fmt(R45(rs[0])),B(nm(rs[1])),fmt(R45(rs[1])),B(nm(rs[rs.length-1])),fmt(R45(rs[rs.length-1]))),["market"]);
+  }
+  if(R(/рост|растут|подорож|өсім|өсу|growth|grow|rising/)){
+    var gs=sorted(GG,true);
+    return asLink(tt("aGrow",B(nm(gs[0])),sgn(gs[0].g),B(nm(gs[1])),sgn(gs[1].g),B(nm(gs[2])),sgn(gs[2].g)),["analytics"]);
+  }
+  if(R(/дешев|доступн|арзан|cheap|afford|lowest/))return asLink(tt("aLow",B(nm(low[0])),fmt(K(low[0])),B(nm(low[1])),fmt(K(low[1])),B(nm(low[2])),fmt(K(low[2]))),["market"]);
+  if(R(/дорог|дороже|қымбат|expens|highest|priciest|цен|стоим|сколько|баға|қанша|price|cost/))return asLink(tt("aTop",B(nm(top[0])),fmt(K(top[0])),B(nm(top[1])),fmt(K(top[1])),B(nm(top[2])),fmt(K(top[2]))),["market","analytics"]);
+  return asLink(tt("aNo"));
+}
+function botLog(){
+  var L=$("bot-log");
+  L.innerHTML=S.bot.msgs.map(function(m){
+    if(m.w==="m")return'<div class="m mm">'+esc(m.t)+"</div>";
+    return'<div class="m mb">'+m.t+(m.l&&m.l.length?"<div>"+m.l.map(function(p){return'<a class="bl" href="#'+p+'">'+tt(NAVK[p])+" →</a>"}).join("")+"</div>":"")+"</div>";
+  }).join("");
+  L.scrollTop=L.scrollHeight;
+}
+function botChrome(){
+  if(BOT_SCRIPTS.length){$("bot-btn").hidden=true;$("bot").hidden=true;return}
+  $("bot-btn").textContent=tt("botT");
+  $("bot-btn").setAttribute("aria-label",tt("botOpen"));
+  $("bot-t").textContent=tt("botT");
+  $("bot-sub").textContent=tt("botSub");
+  $("bot-x").setAttribute("aria-label",tt("botClose"));
+  $("bot-in").placeholder=tt("botPh");
+  $("bot-in").setAttribute("aria-label",tt("botPh"));
+  $("bot-s").textContent=tt("botSend");
+  $("bot-q").innerHTML=QK.map(function(k){return'<button type="button" data-q="'+k+'">'+tt(k)+"</button>"}).join("");
+  $("bot").hidden=!S.bot.open;
+  $("bot-btn").hidden=S.bot.open;
+  if(!S.bot.msgs.length)S.bot.msgs.push({w:"b",t:tt("botHi"),l:[]});
+  botLog();
+}
+function botAsk(text){
+  text=String(text).trim();if(!text)return;
+  S.bot.msgs.push({w:"m",t:text});
+  var a=botAnswer(text);
+  S.bot.msgs.push({w:"b",t:a.t,l:a.l});
+  botLog();save();
+}
+
+/* ---------- Отрисовка ---------- */
+var VIEW={home:pHome,market:pMarket,analytics:pAnalytics,compare:pCompare,calc:pCalc,about:pAbout};
+function render(){
+  chrome();
+  $("app").innerHTML=VIEW[S.page]();
+  if(S.page==="market")$("mbody").innerHTML=marketRows();
+  if(S.page==="analytics")districts();
+  if(S.page==="compare")cmpBody();
+  if(S.page==="calc")calcBody();
+  save();
+}
+function route(){
+  var h=(location.hash||"#home").slice(1);
+  S.page=PAGES.indexOf(h)>-1?h:"home";
+  render();
+  window.scrollTo(0,0);
+}
+function setLang(l){S.lang=l;S.bot.msgs=[];store("kz-lang",l);render()}
+function setTheme(th){S.theme=th;if(th)document.documentElement.setAttribute("data-theme",th);else document.documentElement.removeAttribute("data-theme");store("kz-theme",th)}
+
+document.addEventListener("click",function(e){
+  var t=e.target;
+  if(t.closest("#langs button")){setLang(t.closest("#langs button").dataset.lang);return}
+  if(t.closest("#theme")){var dark=S.theme?S.theme==="dark":window.matchMedia&&matchMedia("(prefers-color-scheme:dark)").matches;setTheme(dark?"light":"dark");save();return}
+  if(t.closest("#bot-btn")){S.bot.open=true;botChrome();save();setTimeout(function(){try{$("bot-in").focus()}catch(x){}},0);return}
+  if(t.closest("#bot-x")){S.bot.open=false;botChrome();save();return}
+  var bq=t.closest("#bot-q button");if(bq){botAsk(tt(bq.dataset.q));return}
+  var dc=t.closest("#dseg button");if(dc){S.dcity=dc.dataset.dc;Array.prototype.forEach.call(document.querySelectorAll("#dseg button"),function(b){b.setAttribute("aria-pressed",b.dataset.dc===S.dcity?"true":"false")});districts();save();return}
+  if(t.closest("#dl")){
+    try{var blob=new Blob(["\ufeff"+csvText()],{type:"text/csv;charset=utf-8"}),u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download="kz-realty.csv";document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},1000)}catch(x){}
+    return}
+  if(t.closest("#cp")){
+    var m=$("cmsg");
+    try{navigator.clipboard.writeText(csvText()).then(function(){m.textContent=tt("copied")},function(){m.textContent=tt("copyFail")})}catch(x){m.textContent=tt("copyFail")}
+  }
+});
+document.addEventListener("input",function(e){
+  var id=e.target.id;
+  if(id==="reg"){S.reg=e.target.value;$("mbody").innerHTML=marketRows()}
+  else if(id==="srt"){S.sort=e.target.value;$("mbody").innerHTML=marketRows()}
+  else if(id==="c1"||id==="c2"){S[id]=e.target.value;cmpBody()}
+  else if(id&&id.indexOf("k-")===0){var k=id.slice(2);S.calc[k]=e.target.value;calcBody()}
+  else return;
+  save();
+});
+$("bot-f").addEventListener("submit",function(e){e.preventDefault();var i=$("bot-in");botAsk(i.value);i.value=""});
+window.addEventListener("hashchange",route);
+
+function loadBot(i){
+  if(i>=BOT_SCRIPTS.length)return;
+  var s=document.createElement("script");s.src=BOT_SCRIPTS[i];s.onload=function(){loadBot(i+1)};document.body.appendChild(s);
+}
+function start(d){
+  if(d&&d.lang){for(var k in d)if(d.hasOwnProperty(k))S[k]=d[k];if(!S.bot||!S.bot.msgs)S.bot={open:false,msgs:[]};if(!byId(S.c1)||!byId(S.c2))S.c1="almaty",S.c2="astana"}
+  else{var sl=stored("kz-lang");if(sl&&LANGS.indexOf(sl)>-1)S.lang=sl;var st=stored("kz-theme");if(st)S.theme=st}
+  if(S.theme)document.documentElement.setAttribute("data-theme",S.theme);
+  var h=(location.hash||"").slice(1);if(PAGES.indexOf(h)>-1)S.page=h;
+  render();
+  if(BOT_SCRIPTS.length)loadBot(0);
+}
+if(window.claude&&window.claude.hot&&window.claude.hot.ready)window.claude.hot.ready(start);else start((window.claude&&window.claude.hot&&window.claude.hot.data)||{});
+})();
+</script>
+</body>
+</html>
